@@ -793,7 +793,8 @@ export default function App() {
 
                         // Visibility thresholding
                         let opacityClass = "opacity-100";
-                        if (fogOfWar) {
+                        const isFogActive = fogOfWar && gameState !== 'FALLING' && gameState !== 'GAME_OVER';
+                        if (isFogActive) {
                           if (dist <= 2) {
                             opacityClass = "opacity-100";
                           } else if (dist === 3) {
@@ -804,7 +805,7 @@ export default function App() {
                         }
 
                         // Fog Of War blockout
-                        if (fogOfWar && dist > 3) {
+                        if (isFogActive && dist > 3) {
                           return (
                             <rect
                               key={`cell-${x}-${y}`}
@@ -1041,6 +1042,43 @@ export default function App() {
                         filter="url(#amberGlow)"
                         className="animate-pulse"
                       />
+                    )}
+
+                    {/* Navigation marker points along the correct path under Fog Of War */}
+                    {fogOfWar && gameState === 'PLAYING' && solverPathPoints.length > 0 && (
+                      <g>
+                        {solverPathPoints.map((p, idx) => {
+                          // Place guides every 4 cells along the active path to guide the player softly
+                          if (idx > 0 && idx < solverPathPoints.length - 1 && idx % 4 === 0) {
+                            return (
+                              <g key={`nav-guide-${idx}`}>
+                                {/* Outer pulsing flare ring */}
+                                <circle
+                                  cx={p.x * 40 + 20}
+                                  cy={p.y * 40 + 20}
+                                  r={6}
+                                  fill="none"
+                                  stroke="#fbbf24"
+                                  strokeWidth={1}
+                                  opacity={0.4}
+                                  className="animate-ping"
+                                  style={{ animationDuration: '3s' }}
+                                />
+                                {/* Center core marker dot */}
+                                <circle
+                                  cx={p.x * 40 + 20}
+                                  cy={p.y * 40 + 20}
+                                  r={3}
+                                  fill="#fbbf24"
+                                  opacity={0.7}
+                                  filter="url(#amberGlow)"
+                                />
+                              </g>
+                            );
+                          }
+                          return null;
+                        })}
+                      </g>
                     )}
 
                     {/* Player Character disk piece styled beautifully for the Sleek Interface */}
